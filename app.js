@@ -1,6 +1,6 @@
 // Portail Rémi Moreau — quatre champs (nom, prénom, téléphone, e-mail), puis un bouton ouvre
 // un message déjà rédigé que le visiteur envoie depuis son propre appareil (SMS, WhatsApp ou e-mail).
-// Aucun appel réseau, aucun cookie, aucun stockage dans le navigateur.
+// Ce fichier ne fait aucun appel réseau, ne dépose aucun cookie et ne stocke rien (la mesure de fréquentation est dans stats.js).
 (function () {
   var MOBILE = "+33609712791";
   var WHATSAPP = "https://wa.me/33609712791";
