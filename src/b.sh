@@ -1,0 +1,1 @@
+cd /home/claude/v4/build && node_modules/.bin/esbuild carte.src.js --bundle --minify --format=esm --outfile=../site/carte.js 2>&1 | tail -2; sed 's#//\# sourceMappingURL=.*##' node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs > ../site/carte-worker.mjs; cp node_modules/maplibre-gl/LICENSE.txt ../site/LICENCE-MapLibre.txt

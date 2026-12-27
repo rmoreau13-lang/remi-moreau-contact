@@ -20,7 +20,7 @@
 
   var L = {
     profil: { t: "Vous achetez en tant que", o: [["particulier", "Investisseur particulier"], ["sci", "SCI ou holding familiale"], ["fonciere", "Foncière, fonds, family office"], ["marchand", "Marchand de biens"], ["entreprise", "Entreprise pour ses locaux"], ["conseil", "Conseil d’un acquéreur"]] },
-    projet: { t: "Que feriez-vous des 322 m² libres ?", o: [["louer", "Tout louer", "Un revenu complété par de nouveaux baux"], ["occuper", "Y installer mon activité", "Avec un loyer déjà en place à côté"], ["mixte", "En occuper une partie, louer le reste", "Bureaux, garage ou logement"], ["revendre", "Rénover, puis revendre", "De la valeur à créer"], ["voir", "Je n’ai pas encore choisi", "La simulation peut vous y aider"]] },
+    projet: { t: "Que feriez-vous des 322 m² libres ?", o: [["louer", "Tout louer", "Un revenu complété par de nouveaux baux", "cour"], ["occuper", "Y installer mon activité", "Avec un loyer déjà en place à côté", "bureaux"], ["mixte", "En occuper une partie, louer le reste", "Bureaux, garage ou logement", "etage"], ["revendre", "Rénover, puis revendre", "De la valeur à créer", "sejour"], ["voir", "Je n’ai pas encore choisi", "La simulation peut vous y aider", "terrasse"]] },
     finance: { t: "Votre financement", o: [["fonds", "Fonds disponibles"], ["accord", "Accord de la banque"], ["cours", "Dossier en cours"], ["etude", "Pas encore étudié"]] },
     delai: { t: "Votre calendrier", o: [["0", "Dès que possible"], ["1", "D’ici 3 mois"], ["2", "Dans l’année"], ["3", "Je me renseigne"]] },
     decision: { t: "Qui décide de l’achat ?", o: [["seul", "Moi seul"], ["associes", "Mes associés et moi"], ["comite", "Un comité"], ["client", "Mon client"]] },
@@ -29,7 +29,7 @@
   var BUDGETS = [0, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 2000, 3000, 5000];
   function lib(k, v) { var r = L[k].o.filter(function (x) { return x[0] === String(v); })[0]; return r ? r[1] : ""; }
   var s = { types: [], secteurs: [], loue: null, apport: 30, travaux: 0, duree: 20, taux: TAUX[20], budget: 0, creneaux: [], format: "visite", fiscal: null };
-  var etape = 0, FIN = 6, VUES = ["accueil", "profil", "projet", "simulateur", "avancement", "ailleurs", "resultat"], simule = false;
+  var etape = 0, FIN = 6, FONDS = [null, null, ["bureaux", "etage", "sejour", "terrasse"], null, ["sejour"], null, ["cour"]], CARTES = [null, "quartier", null, null, null, "marseille", null], simule = false;
 
   function calcul(x) {
     x = x || s; var loue = x.loue == null ? 0 : x.loue, total = PRIX * (1 + FRAIS) + x.travaux, apport = total * x.apport / 100, pret = total - apport, n = x.duree * 12, i = x.taux / 1200;
@@ -54,7 +54,7 @@
       var i = el("input", { type: o.multi ? "checkbox" : "radio", name: k, value: x[0] }); i.checked = o.multi ? s[k].indexOf(x[0]) >= 0 : String(s[k]) === x[0];
       i.addEventListener("change", function () { if (o.multi) { s[k] = s[k].filter(function (y) { return y !== x[0]; }); if (i.checked) s[k].push(x[0]); } else { if (k === "projet" && s.projet !== x[0]) s.loue = null; s[k] = x[0]; } signaler(); });
       if (o.auto) i.addEventListener("click", function (e) { if (e.detail > 0) { var ici = etape; setTimeout(function () { if (etape === ici) aller(etape + 1); }, 300); } });
-      g.appendChild(el("label", {}, [i, el("span", { text: x[1] }, [x[2] ? el("small", { text: x[2] }) : null])]));
+      g.appendChild(el("label", { "class": x[3] ? "vign" : null }, [i, x[3] ? el("img", { src: "vignette-" + x[3] + ".webp", alt: "", width: 58, height: 58 }) : null, el("span", { text: x[1] }, [x[2] ? el("small", { text: x[2] }) : null])]));
     });
     f.appendChild(g); return f;
   }
@@ -70,8 +70,19 @@
   function euros10(n) { return eur(Math.round(n / 10) * 10); }
 
   /* --- Écrans --- */
+  var volet = "bien", plan = "quartier", vuAcces = false, minuterie = 0;
+  function voir(v) { // volet de l'accueil : la photo du bien ou la carte des accès
+    volet = v; if (v === "acces") vuAcces = true;
+    document.querySelectorAll("input[name=volet]").forEach(function (i) { i.checked = i.value === v; });
+    ["bien", "acces"].forEach(function (k) { var e = $("v-" + k); e.classList.toggle("on", k === v); e.inert = k !== v; });
+    document.querySelectorAll("[data-plan]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.plan === plan); }); signaler();
+  }
   function accueil() {
     vue.appendChild($("t-accueil").content.cloneNode(true));
+    segments($("volets"), "volet", [["bien", "Le bien"], ["acces", "Les accès"]], function () { return volet; }, function (v) { clearTimeout(minuterie); if (v === "acces") plan = plan === "tous" ? "quartier" : "tous"; voir(v); });
+    $("acces").addEventListener("click", function (e) { var b = e.target.closest("[data-plan]"); if (!b) return; clearTimeout(minuterie); plan = plan === b.dataset.plan ? "tous" : b.dataset.plan; voir("acces"); });
+    voir(volet); // Une fois : la photo, puis les accès à pied, puis les autoroutes. Le moindre appui arrête l'enchaînement.
+    if (!vuAcces && !calme) minuterie = setTimeout(function () { if (etape !== 0 || dlg.open) return; plan = "quartier"; voir("acces"); minuterie = setTimeout(function () { if (etape === 0 && !dlg.open) { plan = "tous"; voir("acces"); } }, 6500); }, 5200);
     $("tester").addEventListener("click", function () { aller(1); }); $("direct").addEventListener("click", function () { aller(FIN); });
   }
   function simulateur() {
@@ -85,7 +96,7 @@
     segments($("regimes"), "fiscal", REGIMES, function () { return s.fiscal; }, function (v) { s.fiscal = v; impot(); }); impot();
     segments($("durees"), "duree", [[15, "15 ans"], [20, "20 ans"], [25, "25 ans"]], function () { return s.duree; }, function (v) { s.duree = v; s.taux = TAUX[v]; montre(); });
     [["t-moins", -.1], ["t-plus", .1]].forEach(function (x) { $(x[0]).addEventListener("click", function () { s.taux = Math.round(Math.min(8, Math.max(1, s.taux + x[1])) * 100) / 100; montre(); }); });
-    var anim = null; montre();
+    var anim = null; montre(); requestAnimationFrame(function () { if (etape === 3) graphe(calcul()); });
     if (neuf && cible > 0) { if (calme) { s.loue = cible; $("r-loue").value = cible; m1(); montre(); } else { var d = performance.now() + 900; anim = function (t) { if (!anim || etape !== 3) return; var x = Math.min(1, Math.max(0, (t - d) / 1500)); x = 1 - Math.pow(1 - x, 3); $("r-loue").value = cible * x; s.loue = +$("r-loue").value; m1(); montre(); if (x < 1) requestAnimationFrame(anim); else anim = null; }; requestAnimationFrame(anim); } }
     function montre() {
       var c = calcul(), M = Math.max(c.revenu, c.mensualite, 1);
@@ -93,7 +104,7 @@
       chiffre("o-solde", c.solde, function (e, v) { var a = Math.round(v / 10) * 10; e.textContent = (a > 0 ? "+\u00a0" : a < 0 ? "−\u00a0" : "") + eur(Math.abs(a)); e.className = a < 0 ? "moins" : "plus"; });
       chiffre("o-rev", c.revenu, function (e, v) { e.textContent = euros10(v) + " par mois"; }); chiffre("o-men", c.mensualite, function (e, v) { e.textContent = v < 5 ? "sans emprunt" : euros10(v) + " par mois"; });
       chiffre("b-rev", c.revenu / M, function (e, v) { e.style.transform = "scaleX(" + v + ")"; }); chiffre("b-men", c.mensualite / M, function (e, v) { e.style.transform = "scaleX(" + v + ")"; });
-      $("v-taux").textContent = dec(s.taux, 2) + "\u00a0%"; signaler();
+      $("v-taux").textContent = dec(s.taux, 2) + "\u00a0%"; graphe(c); signaler();
     }
   }
   function ailleurs() {
@@ -121,7 +132,7 @@
   function aller(n, sansHisto) {
     var sens = n >= etape ? 1 : -1; etape = Math.max(0, Math.min(FIN, n)); if (!sansHisto) history.pushState({ e: etape }, "");
     vue.textContent = ""; vue.classList.remove("entre"); void vue.offsetWidth; vue.style.setProperty("--sens", sens * 26 + "px"); vue.classList.add("entre");
-    pan.classList.toggle("nu", etape === 0); pan.classList.toggle("feuille", etape === FIN); pan.classList.toggle("haut", etape === 4 || etape === 5); $("pas").hidden = etape === 0 || etape === FIN; $("avance").hidden = etape === 0;
+    pan.classList.toggle("nu", etape === 0); pan.classList.toggle("feuille", etape === FIN); pan.classList.toggle("haut", etape === 4); pan.classList.toggle("place", etape === 5); $("pas").hidden = etape === 0 || etape === FIN; $("avance").hidden = etape === 0;
     glisse = {}; ECRANS[etape]();
     [].forEach.call($("avance").children, function (i, k) { i.classList.toggle("on", k < etape); }); $("avance").setAttribute("aria-valuenow", Math.min(5, etape));
     $("parcours").scrollTop = 0; if (n !== 0 || !sansHisto) vue.focus({ preventScroll: true }); signaler();
@@ -136,8 +147,38 @@
   addEventListener("popstate", function (e) { if (dlg.open) { dlg.close(); signaler(); if (suite) { var f = suite; suite = null; f(); } return; } if (e.state && e.state.b) { history.back(); return; } aller(e.state && e.state.e || 0, true); });
   function signaler() {
     var b = $("suite"), r = repondu(); b.textContent = etape === 3 ? "Garder cette simulation" : r ? (etape === 5 ? "Voir mon projet" : "Continuer") : "Passer"; b.classList.toggle("passe", !r);
-    window.portailEtat = { vue: VUES[etape], niveau: simule ? calcul().part : 390 / 712, pause: !!dlg.open }; document.dispatchEvent(new CustomEvent("portail:etat", { detail: window.portailEtat }));
+    var acc = etape === 0 && volet === "acces"; $("scene").className = $("scene").className.replace(/ ?(en-carte|en-graphe|en-fond)\b/g, "") + (acc || CARTES[etape] ? " en-carte" : etape === 3 ? " en-graphe" : " en-fond"); fonds(etape === 0 ? ["cour"] : FONDS[etape]);
+    window.portailEtat = { carte: acc ? plan : CARTES[etape], secteurs: s.secteurs.filter(function (x) { return x !== "aix"; }) }; document.dispatchEvent(new CustomEvent("portail:etat", { detail: window.portailEtat }));
   }
+
+  document.addEventListener("portail:secteur", function (e) { if (etape !== 5) return; var i = document.querySelector('input[name=secteurs][value="' + e.detail + '"]'); if (i) i.click(); });
+
+  /* --- Fonds photo --- */
+  var serie = "", rang = 0, defile = 0;
+  function fonds(L) { var k = (L || []).join(); if (k === serie) return; serie = k; clearInterval(defile); if (!L) return; rang = 0; photo(L[0]); if (L.length > 1 && !calme) defile = setInterval(function () { rang = (rang + 1) % L.length; photo(L[rang]); }, 3200); }
+  function photo(n) {
+    var F = $("fonds"), i = $("f-" + n);
+    if (!i) { i = el("img", { id: "f-" + n, src: "fond-" + n + "-p.webp", alt: "" }); F.appendChild(el("picture", {}, [el("source", { media: "(min-width:900px)", srcset: "fond-" + n + "-l.webp" }), i])); }
+    var montrer = function () { F.querySelectorAll("img").forEach(function (x) { x.classList.toggle("on", x === i); }); };
+    if (i.decode) i.decode().then(montrer, montrer); else montrer();
+  }
+
+  /* --- Graphique : ce que devient l'emprunt, année après année --- */
+  function graphe(c) {
+    var B = $("graphe"), W = B.clientWidth, H = B.clientHeight, p = pan.getBoundingClientRect(), large = innerWidth >= 900, X0 = large ? 70 : 20, X1 = large ? p.left - 70 : W - 20, Y0 = large ? 190 : 112, Y1 = large ? H - 110 : p.top + 18; if (Y1 - Y0 < 60) Y1 = Y0 + 60;
+    var N = s.duree, i = s.taux / 1200, D = [], reste = c.pret, a; D.push(reste); for (a = 1; a <= N; a++) { for (var m = 0; m < 12; m++) reste -= c.mensualite - reste * i; D.push(Math.max(0, reste)); }
+    var emprunt = c.pret > 1, S = emprunt ? D.map(function (r) { return c.pret - r; }) : D.map(function (r, k) { return c.revenu * 12 * k; }), M = Math.max.apply(null, S) || 1;
+    var x = function (k) { return X0 + (X1 - X0) * k / N; }, y = function (v) { return Y1 - 22 - (Y1 - 22 - Y0) * v / M; };
+    var ligne = function (T) { return T.map(function (v, k) { return (k ? "L" : "M") + x(k).toFixed(1) + " " + y(v).toFixed(1); }).join(""); };
+    var mi = Math.round(N / 2), t = function (X, Y, txt, cl, an) { return '<text x="' + X.toFixed(1) + '" y="' + Y.toFixed(1) + '" class="' + (cl || "") + '" text-anchor="' + (an || "start") + '">' + txt + "</text>"; }, mil = function (v) { return eur(Math.round(v / 1000) * 1000); };
+    var g = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + " " + H + '"><defs><linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cdbe8" stop-opacity=".55"/><stop offset="1" stop-color="#5cdbe8" stop-opacity=".04"/></linearGradient></defs>';
+    for (a = 0; a <= N; a += 5) g += '<line x1="' + x(a) + '" x2="' + x(a) + '" y1="' + Y0 + '" y2="' + (Y1 - 22) + '" class="gl"/>' + t(x(a), Y1 - 4, a ? a + " ans" : "Achat", "ax", a === 0 ? "start" : a === N ? "end" : "middle");
+    g += '<path d="' + ligne(S) + "L" + x(N) + " " + (Y1 - 22) + "L" + X0 + " " + (Y1 - 22) + 'Z" fill="url(#gr)"/><path d="' + ligne(S) + '" class="cl"/>';
+    if (emprunt) g += '<path d="' + ligne(D) + '" class="cd"/>';
+    g += '<circle cx="' + x(mi) + '" cy="' + y(S[mi]) + '" r="6" class="pt"/>' + t(X0, Y0 - (large ? 34 : 24), emprunt ? "Capital remboursé" : "Revenu net cumulé, à loyers constants", "ti") + t(x(mi) + 13, y(S[mi]) + 17, mil(S[mi]) + " après " + mi + " ans", "va") + (emprunt ? t(X0, Y0 - (large ? 12 : 7), "En pointillé : ce qu’il reste à rembourser", "le") : "");
+    B.innerHTML = g + "</svg>";
+  }
+  addEventListener("resize", function () { if (etape === 3) graphe(calcul()); });
 
   /* --- Résultat --- */
   function listeSecteurs() { return s.secteurs.slice().sort(function (a, b) { return (typeof a === "number" ? a : 50) - (typeof b === "number" ? b : 50); }).map(function (x) { return typeof x === "number" ? ord(x) : { tout: "tout Marseille", aix: "Pays d’Aix" }[x]; }).join(", "); }

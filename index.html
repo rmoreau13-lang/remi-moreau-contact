@@ -2,19 +2,19 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#04262d">
 <title>Raguse, Marseille 13e : testez votre projet | Rémi Moreau, Pardo &amp; Chartier</title>
-<meta name="description" content="Ensemble immobilier mixte à Saint-Just, Marseille 13e. Survolez le site en 3D, simulez votre investissement et choisissez un créneau de visite.">
+<meta name="description" content="Ensemble immobilier mixte à Saint-Just, Marseille 13e. Repérez les accès sur la carte, simulez votre investissement et choisissez un créneau de visite.">
 <meta property="og:title" content="Raguse, Marseille 13e : testez votre projet">
-<meta property="og:description" content="En partie loué, encore à valoriser. Survol 3D, simulateur et demande de visite. Rémi Moreau, Pardo &amp; Chartier by Le Pacte Immo.">
+<meta property="og:description" content="En partie loué, encore à valoriser. Carte des accès, simulateur et demande de visite. Rémi Moreau, Pardo &amp; Chartier by Le Pacte Immo.">
 <meta property="og:image" content="https://remi-moreau-investisseurs.vercel.app/partage-raguse.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Vue aérienne en 3D de l’ensemble de Saint-Just, à Marseille">
+<meta property="og:image:alt" content="L’ensemble de Saint-Just vu du ciel, à Marseille">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://remi-moreau-investisseurs.vercel.app/">
 <meta property="og:locale" content="fr_FR">
@@ -22,13 +22,16 @@
 <link rel="canonical" href="https://remi-moreau-investisseurs.vercel.app/">
 <link rel="icon" href="remi-moreau.jpg">
 <link rel="preload" href="lato-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="raguse.css?v=2">
+<link rel="stylesheet" href="raguse.css?v=3">
 </head>
 <body>
-<div class="scene" id="scene" aria-hidden="true"></div>
-<div class="epingle" id="epingle" aria-hidden="true"><b>Raguse</b><span>1 103 m² de terrain</span></div>
+<div class="scene" id="scene" aria-hidden="true">
+  <div class="fonds" id="fonds"><picture><source media="(min-width:900px)" srcset="fond-cour-l.webp"><img id="f-cour" src="fond-cour-p.webp" alt="" ></picture><div class="attente"></div></div>
+  <div class="carte" id="carte"></div>
+  <div class="graphe" id="graphe"></div>
+</div>
 <header class="tete">
-  <svg class="logo" viewBox="325 140 1590 600" role="img" aria-label="Pardo &amp; Chartier by Le Pacte Immo"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="21"><path class="a" d="M573 202L530 157L341 348L343 665L734 668V518"/><path class="b" d="M764 390L576 205L388 392L391 714L780 715V567"/></g><g fill="none" stroke-width="15"><circle class="a" cx="507" cy="472" r="49"/><circle class="a" cx="631" cy="472" r="49"/><circle class="b" cx="569" cy="472" r="49"/></g><text class="n" x="722" y="516" font-size="117" letter-spacing="4.5">PARDO <tspan class="t">&amp;</tspan> CHARTIER</text><text class="n by" x="822" y="648" font-size="112">by</text><text class="n t" x="935" y="648" font-size="84" letter-spacing="5">LE PACTE IMMO</text></svg>
+  <svg class="logo" viewBox="325 140 1740 600" role="img" aria-label="Pardo &amp; Chartier by Le Pacte Immo"><g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="21"><path class="a" d="M573 202L530 157L341 348L343 665L734 668V518"/><path class="b" d="M764 390L576 205L388 392L391 714L780 715V567"/></g><g fill="none" stroke-width="15"><circle class="a" cx="507" cy="472" r="49"/><circle class="a" cx="631" cy="472" r="49"/><circle class="b" cx="569" cy="472" r="49"/></g><text class="n" x="860" y="516" font-size="117" letter-spacing="4.5">PARDO <tspan class="t">&amp;</tspan> CHARTIER</text><text class="n by" x="860" y="648" font-size="112">by</text><text class="n t" x="973" y="648" font-size="84" letter-spacing="5">LE PACTE IMMO</text></svg>
   <a class="moi" href="tel:+33496133333" aria-label="Rémi Moreau, négociateur immobilier. Appeler l’agence au 04 96 13 33 33"><span><strong>Rémi Moreau</strong>Négociateur immobilier</span><img src="portrait.webp" alt="" width="40" height="40"></a>
 </header>
 <main class="panneau nu" id="panneau">
@@ -42,12 +45,16 @@
 </main>
 
 <template id="t-accueil">
-  <p class="lieu">Marseille 13e, Saint-Just</p>
-  <h1><span>En partie loué,</span> <b>encore à valoriser.</b></h1>
-  <dl class="reperes"><div><dt>840 000 €</dt><dd>honoraires à la charge du vendeur</dd></div><div><dt>≈ 322 m²</dt><dd>libres à la vente</dd></div><div><dt>3,7 % net</dt><dd>avec la seule partie louée</dd></div></dl>
+  <div class="entete"><p class="lieu">Marseille 13e, Saint-Just</p><fieldset class="segments petit-seg" id="volets"><legend>Afficher</legend></fieldset></div>
+  <div class="volets">
+    <div class="volet" id="v-bien"><h1><span>En partie loué,</span> <b>encore à valoriser.</b></h1>
+      <dl class="reperes"><div><dt>840 000 €</dt><dd>honoraires à la charge du vendeur</dd></div><div><dt>≈ 322 m²</dt><dd>libres à la vente</dd></div><div><dt>3,7 % net</dt><dd>avec la seule partie louée</dd></div></dl></div>
+    <div class="volet" id="v-acces"><h1><span>Le métro à pied,</span> <b>l’autoroute à 7 min.</b></h1>
+      <div class="acces" id="acces" role="group" aria-label="Voir un accès sur la carte"><button type="button" data-plan="metro"><b>≈ 450 m à pied</b>Métro Saint-Just</button><button type="button" data-plan="ecole"><b>≈ 400 m à pied</b>École Lacordaire</button><button type="button" data-plan="l2"><b>≈ 7 min en voiture</b>Rocade L2 (A507)</button><button type="button" data-plan="a7"><b>≈ 7 min en voiture</b>Autoroute A7</button></div></div>
+  </div>
   <button type="button" class="grand" id="tester">Tester mon projet</button>
   <div class="duo"><button type="button" data-bien>Voir le bien</button><button type="button" id="direct">Demander le dossier</button></div>
-  <p class="bas"><span>3D et photo aérienne : IGN</span><a href="mentions.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></p>
+  <p class="bas"><span>Trajets : IGN, hors trafic</span><a href="mentions.html">Mentions légales</a><a href="confidentialite.html">Confidentialité</a></p>
 </template>
 
 <template id="t-simu">
@@ -146,9 +153,9 @@
   <div class="b-pied"><button type="button" class="grand" id="b-tester">Tester mon projet</button></div>
 </dialog>
 
-<script src="raguse.js?v=2"></script>
+<script src="raguse.js?v=3"></script>
 <script src="stats.js?v=4"></script>
-<script type="module" src="scene.js?v=4"></script>
+<script type="module" src="carte.js?v=1"></script>
 <script defer src="/_vercel/insights/script.js"></script>
 </body>
 </html>
