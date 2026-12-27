@@ -28,13 +28,22 @@
   };
   var BUDGETS = [0, 150, 200, 250, 300, 400, 500, 600, 700, 800, 900, 1000, 1200, 1500, 2000, 3000, 5000];
   function lib(k, v) { var r = L[k].o.filter(function (x) { return x[0] === String(v); })[0]; return r ? r[1] : ""; }
-  var s = { types: [], secteurs: [], loue: null, apport: 30, travaux: 0, duree: 20, taux: TAUX[20], budget: 0, creneaux: [], format: "visite" };
+  var s = { types: [], secteurs: [], loue: null, apport: 30, travaux: 0, duree: 20, taux: TAUX[20], budget: 0, creneaux: [], format: "visite", fiscal: null };
   var etape = 0, FIN = 6, VUES = ["accueil", "profil", "projet", "simulateur", "avancement", "ailleurs", "resultat"], simule = false;
 
   function calcul(x) {
     x = x || s; var loue = x.loue == null ? 0 : x.loue, total = PRIX * (1 + FRAIS) + x.travaux, apport = total * x.apport / 100, pret = total - apport, n = x.duree * 12, i = x.taux / 1200;
     var rend = NET0 + (NET1 - NET0) * loue / LIBRE, men = pret < 1 ? 0 : pret * i / (1 - Math.pow(1 + i, -n)), rev = PRIX * rend / 12;
     return { total: total, apport: apport, pret: pret, rendement: rend * 100, mensualite: men, revenu: rev, solde: rev - men, part: (390 + loue) / (390 + LIBRE) };
+  }
+
+  // Traitement fiscal des travaux : CGI art. 39 et 31, BOI-BIC-AMT-10-40 et BOI-RFPI-BASE-20-30-20
+  var AMORT = 15, REGIMES = [["is", "Société à l’IS"], ["foncier", "Revenus fonciers"]];
+  function fisc() {
+    if (s.profil === "marchand") return "Chez un marchand de biens, le bien est en stock : les travaux s’ajoutent au prix de revient et ne s’amortissent pas.";
+    if (s.fiscal === "is") return "Travaux amortissables. Sur 15 ans, par exemple : environ " + eur(Math.round(s.travaux / AMORT / 10) * 10) + " par an déduits du résultat imposable. Le bâti s’amortit aussi, hors terrain.";
+    if (s.fiscal === "foncier") return "Au régime réel, l’entretien et les réparations se déduisent des loyers, comme les améliorations du logement. Celles des locaux professionnels ne se déduisent pas, sauf amiante et accessibilité.";
+    return "Selon votre régime, vos travaux peuvent être amortis ou déduits. Choisissez pour voir l’effet.";
   }
 
   /* --- Composants --- */
@@ -71,7 +80,9 @@
     $("r-loue").value = s.loue; $("r-apport").value = s.apport; $("r-travaux").value = s.travaux;
     var m1 = regle("r-loue", "v-loue", function (v) { return v ? nb(v) + "\u00a0m² sur 322" : "aucune"; }, function (v) { s.loue = v; anim = null; montre(); });
     regle("r-apport", "v-apport", function (v) { return v === 100 ? "sans emprunt" : v + "\u00a0%, soit " + eur(Math.round(calcul({ loue: 0, apport: v, travaux: s.travaux, duree: 20, taux: 3 }).apport / 1000) * 1000); }, function (v) { s.apport = v; montre(); });
-    var m2 = regle("r-travaux", "v-travaux", function (v) { return v === 0 ? "aucune" : eur(v); }, function (v) { s.travaux = v; $("r-apport").dispatchEvent(new Event("input")); });
+    var m2 = regle("r-travaux", "v-travaux", function (v) { return v === 0 ? "aucune" : eur(v); }, function (v) { s.travaux = v; $("r-apport").dispatchEvent(new Event("input")); impot(); });
+    function impot() { $("fisc").hidden = !s.travaux; $("regimes").hidden = s.profil === "marchand"; $("v-fisc").textContent = fisc(); }
+    segments($("regimes"), "fiscal", REGIMES, function () { return s.fiscal; }, function (v) { s.fiscal = v; impot(); }); impot();
     segments($("durees"), "duree", [[15, "15 ans"], [20, "20 ans"], [25, "25 ans"]], function () { return s.duree; }, function (v) { s.duree = v; s.taux = TAUX[v]; montre(); });
     [["t-moins", -.1], ["t-plus", .1]].forEach(function (x) { $(x[0]).addEventListener("click", function () { s.taux = Math.round(Math.min(8, Math.max(1, s.taux + x[1])) * 100) / 100; montre(); }); });
     var anim = null; montre();
@@ -135,7 +146,7 @@
   function lignes() {
     var r = [], c = calcul(); function a(n, t, e) { if (t) r.push([n, t, e]); }
     a("Profil", lib("profil", s.profil), 1); a("Projet", lib("projet", s.projet), 2);
-    if (simule) { a("Location", s.loue ? nb(s.loue) + "\u00a0m² libres mis en location sur 322" : "aucune surface libre mise en location", 3); a("Apport", s.apport === 100 ? "sans emprunt, " + eur(Math.round(c.apport / 1000) * 1000) : s.apport + "\u00a0%, soit " + eur(Math.round(c.apport / 1000) * 1000), 3); if (s.apport < 100) a("Prêt", s.duree + " ans à " + dec(s.taux, 2) + "\u00a0%", 3); a("Travaux", s.travaux ? eur(s.travaux) : "aucune enveloppe", 3); }
+    if (simule) { a("Location", s.loue ? nb(s.loue) + "\u00a0m² libres mis en location sur 322" : "aucune surface libre mise en location", 3); a("Apport", s.apport === 100 ? "sans emprunt, " + eur(Math.round(c.apport / 1000) * 1000) : s.apport + "\u00a0%, soit " + eur(Math.round(c.apport / 1000) * 1000), 3); if (s.apport < 100) a("Prêt", s.duree + " ans à " + dec(s.taux, 2) + "\u00a0%", 3); a("Travaux", s.travaux ? eur(s.travaux) : "aucune enveloppe", 3); if (s.travaux && s.fiscal) a("Fiscalité", s.fiscal === "is" ? "société à l’IS" : "revenus fonciers", 3); }
     a("Financement", lib("finance", s.finance), 4); a("Calendrier", lib("delai", s.delai), 4); a("Décision", lib("decision", s.decision), 4);
     a("Autres biens", s.types.map(function (x) { return lib("types", x); }).join(", "), 5); a("Secteurs", listeSecteurs(), 5); if (s.budget) a("Budget", budget(s.budget), 5);
     return r;
@@ -146,7 +157,8 @@
     if (p === "louer" || p === "voir" || !p) r.push(["Vos futurs locataires", "Le bail en place interdit de louer les autres locaux à une activité liée à l’automobile."]);
     if (p === "revendre") r.push(["Le bail en place", "Il se poursuit par tacite prolongation : la partie louée se revend occupée."]);
     r.push(["Le logement", "Classé F, avec une rénovation énergétique et une mise en sécurité électrique à prévoir."]);
-    if (simule && !s.travaux) r.push(["Les travaux", "Votre simulation n’en compte pas encore. La fiche du bien liste ceux qui sont à prévoir."]);
+    if (simule && !s.travaux) r.push(["Les travaux", "Votre simulation n’en compte pas encore. La fiche du bien liste ceux qui sont à prévoir. Selon votre régime fiscal, ils peuvent être amortis ou déduits."]);
+    if (simule && s.travaux) r.push(["Vos travaux et l’impôt", fisc().replace(" Choisissez pour voir l’effet.", "") + " À valider avec votre expert-comptable."]);
     return r;
   }
   var FERIES = ["1-1", "1-5", "8-5", "14-7", "15-8", "1-11", "11-11", "25-12", "29-3-2027", "6-5-2027", "17-5-2027"];

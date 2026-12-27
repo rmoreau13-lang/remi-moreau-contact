@@ -22,7 +22,7 @@
 <link rel="canonical" href="https://remi-moreau-investisseurs.vercel.app/">
 <link rel="icon" href="remi-moreau.jpg">
 <link rel="preload" href="lato-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="raguse.css?v=1">
+<link rel="stylesheet" href="raguse.css?v=2">
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true"></div>
@@ -60,12 +60,14 @@
   <div class="reglage"><label for="r-loue"><span>Surfaces libres louées</span><output id="v-loue" for="r-loue"></output></label><input type="range" id="r-loue" min="0" max="322" step="14"></div>
   <div class="reglage"><label for="r-apport"><span>Votre apport</span><output id="v-apport" for="r-apport"></output></label><input type="range" id="r-apport" min="10" max="100" step="5"></div>
   <div class="reglage"><label for="r-travaux"><span>Votre enveloppe travaux</span><output id="v-travaux" for="r-travaux"></output></label><input type="range" id="r-travaux" min="0" max="400000" step="10000"></div>
+  <div class="fisc" id="fisc" hidden><p>Vos travaux et l’impôt</p><fieldset class="segments" id="regimes"><legend>Votre régime fiscal</legend></fieldset><p id="v-fisc" role="status"></p></div>
   <div class="ligne"><fieldset class="segments" id="durees"><legend>Durée du prêt</legend></fieldset>
   <div class="taux" role="group" aria-label="Taux du prêt"><span>Taux</span><div><button type="button" id="t-moins" aria-label="Baisser le taux">−</button><output id="v-taux"></output><button type="button" id="t-plus" aria-label="Augmenter le taux">+</button></div></div></div>
   <details class="methode"><summary>Hypothèses de calcul</summary>
     <p>Prix de 840 000 €, frais d’acquisition estimés à 7 % (à confirmer par le notaire), plus votre enveloppe travaux.</p>
     <p>Revenu net : 3,7 % du prix aujourd’hui (loyer HT moins la taxe foncière restant au bailleur), environ 8,6 % une fois tout loué aux loyers de marché retenus. Entre les deux, le calcul est fait au prorata des surfaces. Rendement rapporté au prix, hors frais d’acquisition et travaux.</p>
     <p>Solde avant impôt, hors assurance, entretien, gestion et périodes sans locataire.</p>
+    <p>Travaux : en société soumise à l’impôt sur les sociétés, ils peuvent être amortis ; en revenus fonciers au régime réel, certains se déduisent des loyers. La durée de 15 ans est une hypothèse. Faites valider votre cas par votre expert-comptable.</p>
     <p>Taux de départ : moyenne des crédits immobiliers accordés aux particuliers en novembre 2026, hors assurance (Observatoire Crédit Logement/CSA). Votre banque fixera le sien.</p>
     <p>Simulation indicative : ni une offre de prêt, ni un conseil en investissement, ni une promesse de résultat.</p>
   </details>
@@ -126,6 +128,9 @@
     <table class="surfaces"><caption>Surfaces au sol</caption><tbody>
       <tr><th scope="row">Bureaux rénovés</th><td>118 m²</td></tr><tr><th scope="row">Logement et loge</th><td>96 m²</td></tr><tr><th scope="row">Étage sous charpente</th><td>58 m²</td></tr><tr><th scope="row">Garage</th><td>46 m²</td></tr>
       <tr class="tot"><th scope="row">Libres à la vente</th><td>≈ 322 m²</td></tr><tr class="tot"><th scope="row">Loués (terrain et bâtiments)</th><td>≈ 390 m²</td></tr><tr><th scope="row">Parking clos</th><td>≈ 146 m²</td></tr><tr><th scope="row">Terrasse</th><td>≈ 14 m²</td></tr><tr class="tot"><th scope="row">Terrain, sans copropriété</th><td>1 103 m²</td></tr></tbody></table>
+    <h3>Situation</h3>
+    <ul class="situ"><li><b>≈ 400 m à pied</b>École Lacordaire</li><li><b>≈ 450 m à pied</b>Métro Saint-Just, ligne 1</li><li><b>≈ 7 min en voiture</b>Accès à la rocade L2 (A507)</li><li><b>≈ 7 min en voiture</b>Accès à l’autoroute A7</li></ul>
+    <p class="petit">Itinéraires calculés avec le service de l’IGN, hors trafic.</p>
     <h3>Loyer et rendement</h3>
     <p>Bail commercial, activité en place depuis 2000 : <strong>35 287 € HT par an</strong>. Le bail se poursuit par tacite prolongation et interdit de louer les autres locaux à une activité liée à l’automobile.</p>
     <p><strong>3,7 % net aujourd’hui :</strong> loyer annuel hors taxes moins la taxe foncière restant au bailleur, rapporté au prix, hors frais d’acquisition, assurance et entretien. <strong>Environ 8,6 % net projeté</strong> une fois l’ensemble loué aux loyers de marché retenus : c’est une hypothèse, hors frais d’acquisition, travaux, assurance et entretien.</p>
@@ -141,7 +146,7 @@
   <div class="b-pied"><button type="button" class="grand" id="b-tester">Tester mon projet</button></div>
 </dialog>
 
-<script src="raguse.js?v=1"></script>
+<script src="raguse.js?v=2"></script>
 <script src="stats.js?v=4"></script>
 <script type="module" src="scene.js?v=4"></script>
 <script defer src="/_vercel/insights/script.js"></script>
