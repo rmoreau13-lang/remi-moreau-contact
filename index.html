@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Investir à Marseille | Rémi Moreau, Pardo &amp; Chartier</title>
+<meta name="description" content="Décrivez le bien que vous cherchez à Marseille et recevez une réponse adaptée à vos critères d’achat.">
+<meta property="og:title" content="Quel bien cherchez-vous à Marseille ?">
+<meta property="og:description" content="Neuf questions pour établir votre fiche acquéreur. Rémi Moreau, Pardo &amp; Chartier by Le Pacte Immo.">
+<meta property="og:image" content="https://remi-moreau-investisseurs.vercel.app/partage.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Maquette 3D d’un quartier de Marseille">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://remi-moreau-investisseurs.vercel.app/">
+<meta property="og:locale" content="fr_FR">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://remi-moreau-investisseurs.vercel.app/">
+<link rel="icon" href="remi-moreau.jpg">
+<link rel="preload" href="lato-latin-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portail.css?v=3">
+</head>
+<body>
+<header class="tete">
+  <img src="logo-pardo-chartier.png" alt="Pardo &amp; Chartier by Le Pacte Immo" width="48" height="48">
+  <p><strong>Rémi Moreau</strong>Négociateur immobilier</p>
+  <img class="moi" src="portrait.webp" alt="" width="42" height="42">
+</header>
+<div class="scene" id="scene" aria-hidden="true"></div>
+<main class="panneau" id="panneau">
+  <div class="avance" id="avance" role="progressbar" aria-label="Avancement" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0"><i id="barre"></i></div>
+  <p class="legende" id="legende"></p>
+  <noscript><p>Ce parcours a besoin de JavaScript. Vous pouvez aussi écrire à remi@lepacteimmo.com ou appeler l’agence au 04 96 13 33 33.</p></noscript>
+  <form id="parcours" novalidate>
+    <div id="vue" tabindex="-1"></div>
+  </form>
+  <nav class="pas" id="pas" aria-label="Navigation du parcours">
+    <button type="button" class="retour" id="retour">Retour</button>
+    <button type="button" class="suite" id="suite">Continuer</button>
+  </nav>
+</main>
+
+<template id="fin">
+  <section aria-labelledby="titre">
+    <h1 id="titre"></h1>
+    <p id="verdict" class="chapo"></p>
+    <ul class="compare" id="compare"></ul>
+    <div class="photos" tabindex="0" role="group" aria-label="Photos de l’ensemble de Saint-Just">
+      <figure><img src="raguse-cour.webp" alt="La cour et le parking clos, vus du ciel" width="1000" height="667" loading="lazy"><figcaption>La cour et le parking clos</figcaption></figure>
+      <figure><img src="raguse-bureaux.webp" alt="Un bureau rénové en rez-de-jardin" width="1000" height="667" loading="lazy"><figcaption>Les bureaux rénovés</figcaption></figure>
+      <figure><img src="raguse-cuisine.webp" alt="La cuisine équipée du logement" width="1000" height="667" loading="lazy"><figcaption>La cuisine du logement</figcaption></figure>
+      <figure><img src="raguse-logement.webp" alt="Le séjour du logement, poutres apparentes" width="1000" height="667" loading="lazy"><figcaption>Le logement sur porche</figcaption></figure>
+      <figure><img src="raguse-terrasse.webp" alt="La terrasse privative du logement" width="1000" height="667" loading="lazy"><figcaption>La terrasse privative</figcaption></figure>
+      <figure><img src="raguse-etage.webp" alt="Le premier étage sous charpente métallique" width="1000" height="667" loading="lazy"><figcaption>L’étage sous charpente</figcaption></figure>
+    </div>
+    <details>
+      <summary>Prix, rendement, énergie et risques</summary>
+      <p><strong>840 000 €</strong>, honoraires d’agence à la charge du vendeur. Mandat exclusif n° 102. Terrain de 1 103 m², sans copropriété, près du métro Saint-Just.</p>
+      <p>Environ 390 m² (terrain et bâtiments) sont loués par bail commercial, avec une activité en place depuis 2000 : 35 287 € HT par an. Environ 322 m² au sol seront libres à la vente : bureaux, garage, étage, logement et loge. Le parking clos fait environ 146 m².</p>
+      <p><strong>3,7 % net aujourd’hui :</strong> loyer annuel hors taxes moins la taxe foncière restant au bailleur, rapporté au prix, hors frais d’acquisition, assurance et entretien.</p>
+      <p><strong>Environ 8,6 % net projeté :</strong> une fois l’ensemble loué aux loyers de marché retenus. C’est une hypothèse, hors frais d’acquisition, travaux, assurance et entretien.</p>
+      <p><strong>Travaux et bail.</strong> À prévoir : rénovation énergétique et mise en sécurité électrique du logement, plomb dans la loge, conduit amianté en toiture, un second conduit à analyser, chauffage au fioul. Le bail commercial se poursuit par tacite prolongation et interdit de louer les autres locaux à une activité liée à l’automobile.</p>
+      <p><strong>Énergie.</strong> Bureaux : DPE A (70 kWhEP/m²/an), GES B (16 kg CO₂/m²/an). Logement : DPE F (347 kWhEP/m²/an), GES F (91 kg CO₂/m²/an), logement à consommation énergétique excessive. Dépenses annuelles d’énergie estimées pour le logement : entre 2 490 € et 3 450 € (prix indexés 2021-2023).</p>
+      <p><strong>Risques.</strong> Les informations sur les risques auxquels ce bien est exposé sont disponibles sur le site Géorisques : <a href="https://www.georisques.gouv.fr" target="_blank" rel="noopener noreferrer">www.georisques.gouv.fr</a>.</p>
+      <p>Document non contractuel. Surfaces au sol mesurées par CADEX le 23/07/2026, hors ateliers loués.</p>
+    </details>
+  </section>
+
+  <section id="s-fiche" aria-labelledby="t-fiche">
+    <h2 id="t-fiche">Votre fiche acquéreur</h2>
+    <dl class="fiche" id="fiche"></dl>
+  </section>
+
+  <section aria-labelledby="t-coord">
+    <h2 id="t-coord">Vos coordonnées</h2>
+    <div class="deux">
+      <label for="nom">Nom<input id="nom" name="nom" type="text" autocomplete="family-name" autocapitalize="words" spellcheck="false" maxlength="60" required></label>
+      <label for="prenom">Prénom<input id="prenom" name="prenom" type="text" autocomplete="given-name" autocapitalize="words" spellcheck="false" maxlength="60" required></label>
+    </div>
+    <label for="tel">Téléphone<input id="tel" name="tel" type="tel" autocomplete="tel" inputmode="tel" maxlength="24" required></label>
+    <label for="email">E-mail<input id="email" name="email" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" maxlength="120" required></label>
+    <label for="societe"><span>Société <small>(facultatif)</small></span><input id="societe" name="societe" type="text" autocomplete="organization" maxlength="80"></label>
+    <label for="note"><span>Précisions <small>(facultatif)</small></span><textarea id="note" name="note" rows="3" maxlength="400"></textarea></label>
+    <label class="case"><input type="checkbox" id="dossier"><span>Je souhaite recevoir le dossier de Saint-Just</span></label>
+    <label class="case"><input type="checkbox" id="alerte"><span>Je souhaite être prévenu si un autre bien répond à ces critères</span></label>
+    <p class="erreur" id="err" role="alert" hidden></p>
+    <div class="envoi">
+      <a class="grand" data-send="rappel" href="mailto:remi@lepacteimmo.com">Envoyer ma fiche</a>
+      <a data-send="whatsapp" href="https://wa.me/33609712791" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <button type="button" id="copier">Copier ma fiche</button>
+    </div>
+    <p class="ok" id="sent" role="status" hidden></p>
+    <p class="petit"><span class="si-m">« Envoyer ma fiche » ouvre un SMS déjà rédigé.</span><span class="si-d">« Envoyer ma fiche » ouvre un e-mail déjà rédigé. Rien ne s’ouvre ? Copiez la fiche et écrivez à remi@lepacteimmo.com.</span> C’est vous qui l’envoyez. Réponse sous 5 jours ouvrables. <a href="confidentialite.html">Vos données et vos droits</a></p>
+    <p class="petit">Vous préférez parler ? <a href="tel:+33496133333">Appeler l’agence au 04 96 13 33 33</a></p>
+  </section>
+</template>
+
+<footer class="pied">
+  <p>Pardo &amp; Chartier by Le Pacte Immo, 101 rue de l’Aiguillette, 13012 Marseille. SIREN 942 339 631 RCS Marseille. Carte pro CPI131020250000000048. Rémi Moreau EI, agent commercial. <a href="https://www.pardochartier.com/page?PAG_id=57" target="_blank" rel="noopener noreferrer">Barème d’honoraires</a></p>
+  <p><a href="confidentialite.html">Confidentialité</a><a href="mentions.html">Mentions légales</a></p>
+</footer>
+
+<script src="parcours.js?v=4"></script>
+<script src="stats.js?v=3"></script>
+<script type="module" src="scene.js?v=3"></script>
+<script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>
