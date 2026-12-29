@@ -1,5 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/t",
+      "destination": "/?src=story&c=terrain-malpasse",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
